@@ -101,5 +101,3 @@ def writeTable (path : System.FilePath) (args : List String) : IO UInt32 := do
 
 end ClawBio.PrsAbstain
 
-def main (args : List String) : IO UInt32 :=
-  ClawBio.PrsAbstain.writeTable "../prs-abstain/expected.generated.json" args

@@ -46,6 +46,46 @@ import ClawBio.Equity.Rows
 import ClawBio.SampleQc.Rules
 import ClawBio.SampleQc.Table
 
+-- prs-applicability-gate
+import ClawBio.PrsGate.Rules
+import ClawBio.PrsGate.Order
+import ClawBio.PrsGate.ReasonCodes
+import ClawBio.PrsGate.FailedCodes
+import ClawBio.PrsGate.PassingCodes
+import ClawBio.PrsGate.Scope
+import ClawBio.PrsGate.Table
+
+-- prs-abstain
+import ClawBio.PrsAbstain.Rules
+import ClawBio.PrsAbstain.Table
+
+-- clinical-variant-reporter
+import ClawBio.Acmg.Rules
+import ClawBio.Acmg.Enumerated
+import ClawBio.Acmg.Frequency
+import ClawBio.Acmg.Table
+
+-- variant-annotation
+import ClawBio.VariantAnn.Rules
+import ClawBio.VariantAnn.Table
+
+-- claw-methylation-cycle
+import ClawBio.Methylation.Rules
+import ClawBio.Methylation.Table
+
+-- clinical-variant-prioritizer
+import ClawBio.VariantPrioritizer.Rules
+import ClawBio.VariantPrioritizer.Table
+
+-- genome-compare
+import ClawBio.GenomeCompare.Rules
+import ClawBio.GenomeCompare.Findings
+import ClawBio.GenomeCompare.Table
+
+-- rare-high-impact-variants
+import ClawBio.RareHighImpact.Rules
+import ClawBio.RareHighImpact.Table
+
 /-!
 Every proof module in this directory, so that `lake build` with no target
 checks all of them and `formal/scripts/audit_axioms.lean` sees every theorem.

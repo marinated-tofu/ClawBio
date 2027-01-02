@@ -120,5 +120,3 @@ def writeTable (path : System.FilePath) (args : List String) : IO UInt32 := do
 
 end ClawBio.PrsGate
 
-def main (args : List String) : IO UInt32 :=
-  ClawBio.PrsGate.writeTable "../prs-applicability-gate/expected.generated.json" args

@@ -343,6 +343,182 @@ enumeration that refuted it. One statement was corrected rather than weakened:
 "one read short is already an outlier" was refuted by `decide` — one read is
 z = 1.0 — so it now reads "three reads short", with a comment saying why.
 
+## The second round: the refusal layer and seven more skills
+
+The eight above are the skills that compute something. These eight are the ones
+that decide whether it may be said at all, plus the clinical callers a triage of
+the whole library put at the top of the risk order. Every space below is pinned
+by `inputCount` and `inputsComplete`, and every conditional rule carries a
+witness theorem showing its hypothesis is satisfied by some input.
+
+### prs-applicability-gate — 36 theorems, 29,376 inputs
+
+Twelve gates, each pass, fail or not applicable, with an effect of ABSTAIN or
+RAW_ONLY, and the worst failed effect deciding the status. The safety property
+is the lattice, not any one gate.
+
+- a failing ABSTAIN gate is never overridden by a gate that passes, on the
+  28,360 inputs where a later gate does pass
+- the percentile is released only when every gate passed or was not
+  applicable: 6 inputs of 29,376 release it
+- no failed rule is ever reported with an empty code list, which is what
+  `primary["codes"][0]` indexes into; every reported code was carried by a rule
+  that failed, and every code a failed rule carries is reported
+- the primary reason is the first failure of the deciding severity, not the
+  first failure of any severity — 28,518 inputs mix the two
+- an unresolved genome build silences the four gates downstream of it and is
+  itself always a failure, rather than passing in silence
+- no sex on record never becomes a sex-population mismatch
+- the trace is always twelve rows in gate order, and only failed rows carry an
+  effect
+
+One combination the code cannot reach was found while modelling: with no sex on
+record, G10's other-sex-only branch is unreachable, because the branch tests
+`sex and not n_unknown`. The model encodes the dependency rather than
+enumerating states the code cannot enter, which is why the space is 29,376 and
+not 25,344.
+
+### prs-abstain — 55 theorems, 1,520 inputs
+
+`decide` returns REPORT, REFUSE_UNDETERMINABLE or REFUSE_DISTANT in a fixed
+gate order, and `gate_scores` applies four tiers, first failure deciding. The
+order is the property.
+
+- marker sufficiency is checked before ancestry distance: on 288 inputs the
+  distance is inside the threshold and would have been reported had the order
+  been the other way
+- a missing principal component is never the origin. On 48 inputs the origin
+  *would* have been reported, so treating an absent coordinate as zero would
+  have changed the answer
+- a non-finite distance is never inside the threshold, and names its own gate
+- the threshold is inclusive, and one step past it refuses
+- a distance is reported only when it was computed
+- a score is released only when every tier passed: 3 inputs of 240
+- the reasons are in tier order with the earliest failing tier first
+
+Euclidean distance and the `mean + k·sd` threshold are compared over abstract
+`Int` in hundredths of a PC unit; the real arithmetic is outside the model, as
+`Decide.lean`'s header says.
+
+Neither of these two skills needed a fix. The conformance tests agreed with the
+models on all 30,896 inputs on the first run. That is worth as much as a
+defect: it rules out a silent failure in the part of the library whose job is
+to say nothing.
+
+### clinical-variant-reporter — 36 theorems, 18,960 inputs
+
+`classify` turns the seven ACMG strength counts into one of five classes by
+Richards 2015 Table 5, over 2,160 tallies, with `evaluate_criteria` firing the
+twelve automatable criteria beneath it over 16,800 evidence inputs. gnomAD
+frequency in millionths, CADD in tenths, SpliceAI in hundredths.
+
+- *(all tallies)* adding a pathogenic criterion never moves the call toward
+  benign, and adding a benign one never moves it toward pathogenic. These are
+  the load-bearing claims and they hold for every tally, not only the
+  enumerated ones, by abstracting the tally to the seven Booleans `classify`
+  branches on and deciding monotonicity over every combination of those, under
+  four structural side-conditions that are themselves proved. Without the
+  side-conditions the flag-level claim is false, and the module says so
+- BA1 overrides everything beneath it, on 1,080 tallies
+- a ClinVar record whose submitters disagree fires no ClinVar-backed criterion,
+  and alone lands in Uncertain Significance
+- every tally maps to one of the five classes, and all five are reached
+- *(all `Int` frequencies)* a commoner variant is never called more pathogenic
+
+Two gaps are recorded rather than patched. `_eval_pm2` returns moderate
+strength while its own evidence text, which the report prints, says it is
+applied conservatively as supporting; that difference is Likely Pathogenic
+versus Uncertain Significance for an absent `stop_gained`, and it is a choice
+between Richards 2015 and ClinGen SVI. And `gnomad_af_popmax` is parsed, stored
+and rendered but read by no criterion, so a variant common in one ancestry
+group and rare overall is not flagged.
+
+### variant-annotation — 23 theorems, 4,320 inputs
+
+`compute_priority` scores a variant, tiers it 1 to 4 and lists review reasons;
+`classify_clinvar_bucket` is an ordered first match.
+
+- a conflicting ClinVar record never buckets as pathogenic and never reaches
+  Tier 1, and the review reasons never contradict each other
+- Tier 1 is reachable only through `is_clinically_relevant`, and Tier 1 implies
+  rare and pathogenic
+- *(all `Int` frequencies)* a globally common variant is never called rare, and
+  an absent frequency is not rarity
+- a worse consequence is never triaged lower, over all 4,320 inputs and five
+  impacts
+- nothing falls through: all four tiers and all six buckets are reached
+
+### claw-methylation-cycle — 42 theorems, 3,481 inputs
+
+Risk-allele counts to an MTHFR combined activity, a net methylation capacity
+and the band a person supplements on. All integer arithmetic: whole
+percentages, weights in hundredths.
+
+- a figure is published only when the SNPs behind it were measured, over the
+  1,924 inputs where some are not
+- nothing measured means no capacity, rather than 100
+- withholding is not blanket caution: on 624 inputs every value the untyped
+  SNPs could take agrees, and the band is published
+- a genotype is never credited with an allele the site does not carry, and a
+  call on neither strand reading is refused rather than counted as wildtype
+- non-diploid calls are refused
+- exact halves round to even, so the published figure does not depend on the
+  panel's row order
+
+*More risk alleles never raise the capacity* is false for one pair and true
+everywhere else. A compound heterozygote is 15 per cent and C677T het with
+A1298C homozygous is 20, both from van der Put 1998 as the function's own
+sources say. The monotone rule excludes that pair and
+`theMthfrTableIsNotMonotoneInA1298c` proves it is the only non-monotone step;
+whether the two are the right way round is a clinical question, filed as
+broken.
+
+### clinical-variant-prioritizer — 37 theorems, 3,344 inputs
+
+- a reference genotype is never actionable, and a benign allele never is
+- a heterozygote for a recessive condition is never affected
+- an uncertain label is never acted on, over 360 of 480 classifications
+- an unresolved genotype is never scored, and non-diploid calls are refused
+- the printed order is the ranked order, sorting keeps every finding, and
+  actionable findings come first
+
+*A strand flip round-trips* is false at a palindromic site: `AA` at an A/T
+locus is reference and its complement `TT` is homozygous.
+`aPalindromicSiteCannotBeStrandResolved` proves those eight inputs are the
+whole of it. `data/clinical_panel.json` is gitignored and absent, so `api.run()`
+cannot be tested end to end; the conformance test drives the pure functions and
+the screen over a panel it builds itself, and the gap is on the record.
+
+### genome-compare — 46 theorems, 1,084 inputs
+
+Allele sharing per site, an IBS fraction, and a *family relationship* read off a
+descending reference table — a claim a person acts on.
+
+- no overlap names no relationship, rather than the bottom of the table
+- allele sharing is symmetric in its two genotypes and never exceeds 2
+- a relationship is never named from fewer sites than the skill's own minimum,
+  and the minimum still names relationships on 55 inputs
+- a genotype is never credited with an allele the site does not carry, and a
+  palindromic site is never resolved by complement
+- mixed ploidy is not comparable, over 128 inputs
+- a reference value is inclusive, and one ten-thousandth under it moves the row
+
+The EM admixture estimate in `estimate_ancestry` is float and iterative, so it
+is outside the model; its own open defect stays recorded as broken in the
+ledger rather than covered by silence.
+
+### rare-high-impact-variants — 29 theorems, 850 inputs
+
+- absence of a frequency annotation is never evidence of rarity, on 40 inputs
+- *(all cutoffs)* both cutoffs are strict, and the grid straddles each
+- the headline count never exceeds the annotated, carried records, over all 450
+  variant lists
+- a record with no consequence annotation is never counted, and an input where
+  no record carries one is refused
+- the refusal is not the whole space: 369 of 450 inputs are still reported
+
+This skill needed no fix either. Every rule proved as first stated.
+
 ## What was found, and what was fixed
 
 Thirty-seven findings, every one reproduced by running the shipped code rather
